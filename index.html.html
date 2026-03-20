@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operaciones y Mantenimiento de Energía</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8edf2;
+            color: #1e2a3e;
+            min-height: 100vh;
+        }
+
+        /* Header sobrio */
+        .main-header {
+            background: #1a2c3e;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 2px solid #ff6b35;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-k {
+            width: 50px;
+            height: 50px;
+            background: #ff6b35;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .title-area h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .title-area p {
+            color: #9aaebf;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Proyecto */
+        .proyecto-area {
+            background: #253c4e;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .proyecto-area label {
+            color: #ff6b35;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .proyecto-area input {
+            background: #2f4a60;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        .proyecto-area input::placeholder {
+            color: #7f9ab0;
+        }
+
+        .proyecto-area input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #ff6b35;
+        }
+
+        /* Botón cuadrado principal */
+        .btn-calculadora-container {
+            display: flex;
+            justify-content: center;
+            margin: 60px 20px;
+        }
+
+        .btn-calculadora {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-calculadora:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+            background: #fff5f0;
+        }
+
+        .btn-calculadora span:first-child {
+            font-size: 48px;
+        }
+
+        .btn-calculadora span:last-child {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+
+        /* Modal/Panel principal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-contenido {
+            background: white;
+            border-radius: 28px;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: #1a2c3e;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .btn-cerrar {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0 8px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .btn-cerrar:hover {
+            opacity: 1;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* Paneles de opciones */
+        .opciones-grid {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .opcion-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 20px;
+            background: #f0f3f8;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3a5f;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .opcion-btn.activo {
+            background: #ff6b35;
+            color: white;
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        /* Paneles expandibles */
+        .panel-categoria {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel-categoria.activo-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .config-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .config-card h3 {
+            color: #1a2c3e;
+            font-size: 18px;
+            margin-bottom: 20px;
+            border-left: 3px solid #ff6b35;
+            padding-left: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a627a;
+            margin-bottom: 6px;
+        }
+
+        .form-group select, .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #dce2e8;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .btn-calcular-materiales {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 16px 0 24px;
+            transition: background 0.2s;
+        }
+
+        .btn-calcular-materiales:hover {
+            background: #e55a2a;
+        }
+
+        .resultados-lista {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #eef2f6;
+        }
+
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+        }
+
+        .resultado-item:last-child {
+            border-bottom: none;
+        }
+
+        .resultado-nombre {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .resultado-cantidad {
+            font-weight: 700;
+            color: #ff6b35;
+            background: #fff5f0;
+            padding: 2px 12px;
+            border-radius: 20px;
+        }
+
+        .btn-acciones {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-secundario {
+            background: #eef2ff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vacio {
+            padding: 40px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c86a3;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo-area">
+            <div class="logo-k">K</div>
+            <div class="title-area">
+                <h1>Operaciones y Mantenimiento de Energía</h1>
+                <p>Gestión de materiales críticos</p>
+            </div>
+        </div>
+        <div class="proyecto-area">
+            <label>📁 Nombre del proyecto</label>
+            <input type="text" id="nombreProyecto" placeholder="Ej: Ampliación Nodo Central" value="">
+        </div>
+    </header>
+
+    <div class="btn-calculadora-container">
+        <button class="btn-calculadora" id="abrirCalculadora">
+            <span>📐</span>
+            <span>Cálculo de Materiales</span>
+        </button>
+    </div>
+
+    <!-- Modal principal -->
+    <div id="modalCalculadora" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h2 id="modalTituloProyecto">📋 Cálculo de Materiales</h2>
+                <button class="btn-cerrar" id="cerrarModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Selectores de categoría -->
+                <div class="opciones-grid">
+                    <button class="opcion-btn" data-categoria="fuentes">🔌 Fuentes de Poder</button>
+                    <button class="opcion-btn" data-categoria="rack">🔋 Rack de Baterías</button>
+                    <button class="opcion-btn" data-categoria="escalerillas">📐 Escalerillas</button>
+                </div>
+
+                <!-- Panel Fuentes de Poder -->
+                <div id="panelFuentes" class="panel-categoria">
+                    <div class="config-card">
+                        <h3>⚙️ Configuración - Fuentes de Poder</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Cantidad de fuentes</label>
+                                <select id="fuentesCantidad">
+                                    <option value="">Seleccione</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Calibre alimentación (AWG)</label>
+                                <select id="calibreAlimentacion">
+                                    <option value="">Seleccione</option><option value="2">#2 AWG</option><option value="4">#4 AWG</option><option value="6">#6 AWG</option><option value="8">#8 AWG</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Rectificadores (por fuente)</label>
+                                <select id="rectificadores"><option value="">Seleccione</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Inversores (por fuente)</label>
+                                <select id="inversores"><option value="">Seleccione</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Módulos solares (por fuente)</label>
+                                <select id="modulosSolares"><option value="">Seleccione</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-calcular-materiales" data-calcular="fuentes">📐 Calcular Materiales - Fuentes</button>
+                    <div id="resultadosFuentes" class="resultados-lista" style="display: none;"></div>
+                    <div class="btn-acciones" id="accionesFuentes" style="display: none;">
+                        <button class="btn-secundario" data-copiar="fuentes">📋 Copiar lista</button>
+                        <button class="btn-secundario" data-exportar="fuentes">📎 Exportar a Excel</button>
+                    </div>
+                </div>
+
+                <!-- Panel Rack de Baterías (datos de tabla original) -->
+                <div id="panelRack" class="panel-categoria">
+                    <div class="config-card">
+                        <h3>⚙️ Configuración - Rack de Baterías</h3>
+                        <div class="form-grid">
+                            <div class="form-group"><label>Cantidad de Racks</label><select id="racksCantidad"><option value="">Seleccione</option><option value="1">1</option><option value="2">2</option></select></div>
+                            <div class="form-group"><label>Cantidad de Baterías</label><select id="bateriasCantidad"><option value="">Seleccione</option><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></div>
+                        </div>
+                    </div>
+                    <button class="btn-calcular-materiales" data-calcular="rack">📐 Calcular Materiales - Rack</button>
+                    <div id="resultadosRack" class="resultados-lista" style="display: none;"></div>
+                    <div class="btn-acciones" id="accionesRack" style="display: none;">
+                        <button class="btn-secundario" data-copiar="rack">📋 Copiar lista</button>
+                        <button class="btn-secundario" data-exportar="rack">📎 Exportar a Excel</button>
+                    </div>
+                </div>
+
+                <!-- Panel Escalerillas -->
+                <div id="panelEscalerillas" class="panel-categoria">
+                    <div class="config-card">
+                        <h3>⚙️ Configuración - Escalerillas</h3>
+                        <div class="form-group"><label>Cantidad de soportes de techo</label><select id="soportesCantidad"><option value="">Seleccione</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></div>
+                    </div>
+                    <button class="btn-calcular-materiales" data-calcular="escalerillas">📐 Calcular Materiales - Escalerillas</button>
+                    <div id="resultadosEscalerillas" class="resultados-lista" style="display: none;"></div>
+                    <div class="btn-acciones" id="accionesEscalerillas" style="display: none;">
+                        <button class="btn-secundario" data-copiar="escalerillas">📋 Copiar lista</button>
+                        <button class="btn-secundario" data-exportar="escalerillas">📎 Exportar a Excel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>Operaciones y Mantenimiento de Energía · Gestión de materiales</footer>
+
+    <script>
+        // --- Datos de materiales según tabla original ---
+        const materialesFuentes = [
+            { nombre: "CABLE ROJO AUTOMOTRIZ #2 AWG", base: 2.5 },
+            { nombre: "CABLE NEGRO AUTOMOTRIZ #2 AWG", base: 2.5 },
+            { nombre: "TERMINAL DE OJO #2", base: 4 },
+            { nombre: "TERMINAL DE OJO #{calibre}", base: 1, dinamico: true, comentario: "TERMINAL DE ENTRADA AC" },
+            { nombre: "TERMINAL AUTOMOTRIZ AISLADO DE ANILLO #10-12 AWG (M6)", base: 2, comentario: "TERMINAL PARA CONEXCION A TIERRA" },
+            { nombre: "TORNILLO 5/16\"", base: 2, comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "ARANDELA 5/16\"", base: 2, comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "TUERCA 5/16\"", base: 2, comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "CHASIS DE FUENTE DE PODER (PSU) HUAWEI ETP23006", base: 1 },
+            { nombre: "MODULO INVERSOR HUAWEI", formula: "inversores" },
+            { nombre: "MODULO RECTIFICADOR HUAWEI", formula: "rectificadores" },
+            { nombre: "MODULO SOLAR SCC MPPT HUAWEI", formula: "modulosSolares" },
+            { nombre: "CONECTOR PV HUAWEI PARA MODULO SOLAR", formula: "modulosSolares", multiplicador: 2 }
+        ];
+
+        const materialesRack = [
+            { nombre: "RACK PISO STRIG 42U CERRADO", base: 1, factor: "racks" },
+            { nombre: "TERMINAL AUTOMOTRIZ AISLADO DE ANILLO #10-12 AWG (M6)", base: 2, factor: "racks" },
+            { nombre: "BATERIA PYLNTECH US/UP 5000", base: 1, factor: "baterias" },
+            { nombre: "KIT DE CABLES EXTERNOS PYLONTECH US / UP", base: 1, factor: "baterias" },
+            { nombre: "TORNILLO 5/16\"", base: 2, factor: "baterias", comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "ARANDELA 5/16\"", base: 2, factor: "baterias", comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "TUERCA 5/16\"", base: 2, factor: "baterias", comentario: "BATERIA - BARRA EQUIPOTENCIAL" },
+            { nombre: "BARRA PLETINA DE COBRE 30 CM", base: 2, factor: "racks", comentario: "BARRA EQUIPOTENCIAL" },
+            { nombre: "AISLADOR PARA BARRA DE COBRE SM-35", base: 4, factor: "racks" },
+            { nombre: "TORNILLO 5/16\"", base: 8, factor: "racks", comentario: "TORNILLO DE AISLADORES" }
+        ];
+
+        const materialesEscalerillas = [
+            { nombre: "ACOPLADOR GALVANIZADO PARA BANDEJA", base: 1, factor: "soportes" },
+            { nombre: "SOPORTE RIEL UNISTRURT DE 30CM", base: 1, factor: "soportes" },
+            { nombre: "SOPORTE PARA ANCLAJE DE BANDEJA EN TECHO", base: 2, factor: "soportes" },
+            { nombre: "TUERCA PARA BARRA ROSCADA DE 1/2\"", base: 8, factor: "soportes" },
+            { nombre: "ARANDELA PARA BARRA ROSCADA DE 1/2\"", base: 8, factor: "soportes" },
+            { nombre: "TORNILLOS PARA RAMPLUNG NARANJA", base: 4, factor: "soportes" },
+            { nombre: "RAMPLUG NARANJA 3/8\"", base: 4, factor: "soportes" },
+            { nombre: "ARANDELAS 1/4", base: 4, factor: "soportes" }
+        ];
+
+        let resultadosActuales = { fuentes: [], rack: [], escalerillas: [] };
+
+        function calcularFuentes() {
+            const cantFuentes = parseInt(document.getElementById('fuentesCantidad').value) || 0;
+            const calibre = document.getElementById('calibreAlimentacion').value;
+            const rect = parseInt(document.getElementById('rectificadores').value) || 0;
+            const inv = parseInt(document.getElementById('inversores').value) || 0;
+            const solar = parseInt(document.getElementById('modulosSolares').value) || 0;
+            if (!cantFuentes || !calibre) return [];
+            const valores = { inversores: inv, rectificadores: rect, modulosSolares: solar };
+            const lista = [];
+            for (let m of materialesFuentes) {
+                let cant = 0;
+                if (m.formula) cant = (valores[m.formula] || 0) * (m.multiplicador || 1);
+                else cant = m.base;
+                let total = cant * cantFuentes;
+                if (total > 0) {
+                    let nombre = m.dinamico ? m.nombre.replace('{calibre}', calibre) : m.nombre;
+                    lista.push({ nombre, cantidad: Number.isInteger(total) ? total : total.toFixed(2), comentario: m.comentario || '' });
+                }
+            }
+            return lista;
+        }
+
+        function calcularRack() {
+            const racks = parseInt(document.getElementById('racksCantidad').value) || 0;
+            const baterias = parseInt(document.getElementById('bateriasCantidad').value) || 0;
+            if (!racks || !baterias) return [];
+            return materialesRack.map(m => {
+                let mult = m.factor === 'racks' ? racks : baterias;
+                let total = m.base * mult;
+                return { nombre: m.nombre, cantidad: Number.isInteger(total) ? total : total.toFixed(2), comentario: m.comentario || '' };
+            }).filter(i => i.cantidad > 0);
+        }
+
+        function calcularEscalerillas() {
+            const soportes = parseInt(document.getElementById('soportesCantidad').value) || 0;
+            if (!soportes) return [];
+            return materialesEscalerillas.map(m => {
+                let total = m.base * soportes;
+                return { nombre: m.nombre, cantidad: Number.isInteger(total) ? total : total.toFixed(2), comentario: m.comentario || '' };
+            }).filter(i => i.cantidad > 0);
+        }
+
+        function mostrarResultados(categoria, lista) {
+            const div = document.getElementById(`resultados${categoria.charAt(0).toUpperCase() + categoria.slice(1)}`);
+            const acciones = document.getElementById(`acciones${categoria.charAt(0).toUpperCase() + categoria.slice(1)}`);
+            if (!lista.length) { div.style.display = 'none'; acciones.style.display = 'none'; div.innerHTML = ''; return; }
+            let html = lista.map(i => `<div class="resultado-item"><span class="resultado-nombre">${i.nombre}${i.comentario ? `<span style="font-size:11px;color:#6c757d;display:block;">${i.comentario}</span>` : ''}</span><span class="resultado-cantidad">${i.cantidad}</span></div>`).join('');
+            div.innerHTML = html;
+            div.style.display = 'block';
+            acciones.style.display = 'flex';
+            resultadosActuales[categoria] = lista;
+        }
+
+        function copiarLista(categoria) {
+            const lista = resultadosActuales[categoria];
+            if (!lista.length) return alert('No hay datos para copiar');
+            let texto = `MATERIALES - ${categoria.toUpperCase()}\n${new Date().toLocaleString()}\n${document.getElementById('nombreProyecto').value ? `Proyecto: ${document.getElementById('nombreProyecto').value}\n` : ''}\n`;
+            lista.forEach(i => texto += `${i.nombre}\t${i.cantidad}\n`);
+            navigator.clipboard.writeText(texto);
+            alert('✅ Lista copiada');
+        }
+
+        function exportarExcel(categoria) {
+            const lista = resultadosActuales[categoria];
+            if (!lista.length) return alert('No hay datos');
+            let html = `<html><head><meta charset="UTF-8"><title>Materiales ${categoria}</title></head><body><h2>Materiales - ${categoria}</h2><p>Proyecto: ${document.getElementById('nombreProyecto').value || 'No especificado'}</p><table border="1"><tr><th>Material</th><th>Cantidad</th><th>Comentario</th></tr>`;
+            lista.forEach(i => html += `<tr><td>${i.nombre}</td><td align="center">${i.cantidad}</td><td>${i.comentario || ''}</td></tr>`);
+            html += `</table><p>${new Date().toLocaleString()}</p></body></html>`;
+            const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `materiales_${categoria}_${Date.now()}.xls`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        // Eventos y UI
+        document.getElementById('abrirCalculadora').onclick = () => {
+            const proyecto = document.getElementById('nombreProyecto').value;
+            document.getElementById('modalTituloProyecto').innerText = proyecto ? `📋 ${proyecto}` : '📋 Cálculo de Materiales';
+            document.getElementById('modalCalculadora').style.display = 'flex';
+        };
+        document.getElementById('cerrarModal').onclick = () => document.getElementById('modalCalculadora').style.display = 'none';
+        window.onclick = e => { if (e.target === document.getElementById('modalCalculadora')) document.getElementById('modalCalculadora').style.display = 'none'; };
+
+        // Cambio de categoría
+        const btnsCat = document.querySelectorAll('.opcion-btn');
+        const paneles = { fuentes: document.getElementById('panelFuentes'), rack: document.getElementById('panelRack'), escalerillas: document.getElementById('panelEscalerillas') };
+        btnsCat.forEach(btn => {
+            btn.onclick = () => {
+                btnsCat.forEach(b => b.classList.remove('activo'));
+                btn.classList.add('activo');
+                Object.values(paneles).forEach(p => p.classList.remove('activo-panel'));
+                paneles[btn.dataset.categoria].classList.add('activo-panel');
+            };
+        });
+        paneles.fuentes.classList.add('activo-panel');
+        btnsCat[0].classList.add('activo');
+
+        // Botones calcular
+        document.querySelector('[data-calcular="fuentes"]').onclick = () => mostrarResultados('fuentes', calcularFuentes());
+        document.querySelector('[data-calcular="rack"]').onclick = () => mostrarResultados('rack', calcularRack());
+        document.querySelector('[data-calcular="escalerillas"]').onclick = () => mostrarResultados('escalerillas', calcularEscalerillas());
+        document.querySelector('[data-copiar="fuentes"]').onclick = () => copiarLista('fuentes');
+        document.querySelector('[data-copiar="rack"]').onclick = () => copiarLista('rack');
+        document.querySelector('[data-copiar="escalerillas"]').onclick = () => copiarLista('escalerillas');
+        document.querySelector('[data-exportar="fuentes"]').onclick = () => exportarExcel('fuentes');
+        document.querySelector('[data-exportar="rack"]').onclick = () => exportarExcel('rack');
+        document.querySelector('[data-exportar="escalerillas"]').onclick = () => exportarExcel('escalerillas');
+    </script>
+</body>
+</html>
